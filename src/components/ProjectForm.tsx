@@ -61,6 +61,9 @@ export default function ProjectForm({ projectId }: { projectId?: string }) {
   const [isLoadingData, setIsLoadingData] = useState(false)
   const [activeTab, setActiveTab] = useState<TabType>('basic')
   const [isSubmitting, setIsSubmitting] = useState(false)
+  // เก็บค่า livingscore ดิบจากข้อมูลเดิม (เป็น object) เพื่อส่งกลับตอนบันทึก
+  // โครงการใหม่/ไม่มีค่า = null (ไม่ส่ง "")
+  const [livingscore, setLivingscore] = useState<unknown>(null)
   const [provincesList, setProvincesList] = useState<
     { id: string; title_th: string; title_en: string }[]
   >([])
@@ -91,6 +94,10 @@ export default function ProjectForm({ projectId }: { projectId?: string }) {
           // รับ data.data จาก API ตามที่ระบุ
           const projectRead = res.data?.data || {}
           const apiData = projectRead.data || {}
+
+          // เก็บ livingscore เดิมไว้ส่งกลับ (object) — ถ้าเป็น "" / ไม่มี = null
+          const ls = apiData.livingscore
+          setLivingscore(ls && typeof ls === 'object' ? ls : null)
 
           setFormData({
             title_th: apiData.info?.title_th || '',
@@ -716,7 +723,8 @@ export default function ProjectForm({ projectId }: { projectId?: string }) {
           video: formData.video,
           website: formData.website,
           exreview: '',
-          livingscore: ''
+          // ส่ง object เดิมถ้ามี ไม่งั้นส่ง null (ไม่ส่ง "")
+          livingscore: livingscore ?? null
         },
         geopoint: { coordinates: [formData.lon, formData.lat], type: 'Point' },
         // published = 1 (online) -> isShouldUpdate = 1, published = 0 (offline) -> 0
