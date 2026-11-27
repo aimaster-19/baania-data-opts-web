@@ -1,5 +1,6 @@
 export interface BaaniaDocument<T> {
   _id: string
+  keyId?: string
   data: T
 }
 

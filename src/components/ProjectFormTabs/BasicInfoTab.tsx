@@ -50,9 +50,10 @@ function DeveloperAutocomplete({
         setResults(
           data.map((doc: BaaniaDocument<IDeveloper>) => ({
             id: String(doc.data?.id || ''),
-            display_name: doc.data?.display_name || '-',
-            title_th: doc.data?.title_th || '-',
-            title_en: doc.data?.title_en || '-',
+            // '-' เป็นแค่ placeholder ตอนแสดงผล ไม่เก็บลงค่าที่บันทึก
+            display_name: doc.data?.display_name || '',
+            title_th: doc.data?.title_th || '',
+            title_en: doc.data?.title_en || '',
             image: doc.data?.image || {
               thumbnail: '',
               alt: '',
@@ -64,7 +65,8 @@ function DeveloperAutocomplete({
             address: doc.data?.address || '',
             reg_num: doc.data?.reg_num || '',
             director: doc.data?.director || '',
-            keyId: doc.data?.keyId || '',
+            // keyId อยู่ที่ root ของ document (ไม่ใช่ใน data) — เผื่อ fallback ไว้ด้วย
+            keyId: doc.keyId || doc.data?.keyId || '',
             business_segment: doc.data?.business_segment || '',
             contact_info: doc.data?.contact_info || '',
             branch: doc.data?.branch || '',
@@ -197,7 +199,7 @@ function DeveloperAutocomplete({
                           : 'bg-slate-100 text-slate-500'
                       }`}
                     >
-                      {dev.display_name.charAt(0).toUpperCase()}
+                      {(dev.display_name || '-').charAt(0).toUpperCase()}
                     </div>
                     <div className='min-w-0 flex-1'>
                       <p
@@ -207,9 +209,11 @@ function DeveloperAutocomplete({
                             : 'text-slate-700'
                         }`}
                       >
-                        {dev.display_name}
+                        {dev.display_name || '-'}
                       </p>
-                      <p className='text-xs text-slate-400'>ID: {dev.id}</p>
+                      <p className='text-xs text-slate-400 font-mono truncate'>
+                        keyId: {dev.keyId || '-'}
+                      </p>
                     </div>
                     {highlighted === idx && (
                       <CheckCircle className='w-4 h-4 text-blue-400 shrink-0' />
@@ -389,11 +393,11 @@ export const BasicInfoTab: React.FC<ProjectTabProps> = ({
           /* ── Selected state ── */
           <div className='flex items-center gap-3 p-4 bg-gradient-to-r from-blue-50 to-indigo-50 border border-blue-200 rounded-2xl'>
             <div className='w-10 h-10 bg-gradient-to-br from-blue-500 to-indigo-600 text-white rounded-xl flex items-center justify-center font-bold text-base shrink-0 shadow-sm'>
-              {formData.developer.display_name.charAt(0).toUpperCase()}
+              {(formData.developer.display_name || '-').charAt(0).toUpperCase()}
             </div>
             <div className='flex-1 min-w-0'>
               <p className='text-sm font-bold text-blue-900 truncate'>
-                {formData.developer.display_name}
+                {formData.developer.display_name || '-'}
               </p>
               <p className='text-xs text-blue-400 mt-0.5'>
                 Developer ID:{' '}

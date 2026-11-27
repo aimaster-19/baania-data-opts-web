@@ -173,7 +173,12 @@ const inputClass =
 const num = (v: string) => (v === '' ? 0 : Number(v) || 0)
 
 type TabKey = 'detail' | 'price' | 'facility' | 'images' | 'video' | 'status'
-type DeveloperSel = { id: number; name_th: string; name_en: string }
+type DeveloperSel = {
+  id: number
+  name_th: string
+  name_en: string
+  keyId: string
+}
 type ImageItem = { title: string; url: string; thumbnail: string }
 
 // YouTube thumbnail helper
@@ -221,7 +226,8 @@ export default function CreateUnittype() {
   const [developer, setDeveloper] = useState<DeveloperSel>({
     id: 0,
     name_th: '',
-    name_en: ''
+    name_en: '',
+    keyId: ''
   })
   const [general, setGeneral] = useState({
     num_unit: '',
@@ -288,7 +294,8 @@ export default function CreateUnittype() {
     setDeveloper({
       id: Number(dev.id) || 0,
       name_th: s(dev.name_th),
-      name_en: s(dev.name_en)
+      name_en: s(dev.name_en),
+      keyId: s(dev.keyId)
     })
     const g = (d.general || {}) as AnyObj
     setGeneral({
@@ -399,7 +406,8 @@ export default function CreateUnittype() {
         setDeveloper({
           id: Number(pdev.id) || 0,
           name_th: s(pdev.display_name) || s(pdev.title_th),
-          name_en: s(pdev.title_en)
+          name_en: s(pdev.title_en),
+          keyId: s(pdev.keyId)
         })
         setUnitAddress({
           province_th: s(addr.province_th),
@@ -529,7 +537,8 @@ export default function CreateUnittype() {
         developer: {
           id: developer.id,
           name_th: developer.name_th,
-          name_en: developer.name_en
+          name_en: developer.name_en,
+          keyId: developer.keyId
         },
         general: {
           num_unit: num(general.num_unit),
@@ -785,6 +794,11 @@ export default function CreateUnittype() {
                   {developer.name_th ||
                     developer.name_en ||
                     '— ไม่พบข้อมูลผู้พัฒนาจากโครงการ —'}
+                  {developer.keyId && (
+                    <span className='block text-[11px] text-slate-400 font-mono mt-0.5'>
+                      keyId: {developer.keyId}
+                    </span>
+                  )}
                 </div>
               </div>
             </div>
