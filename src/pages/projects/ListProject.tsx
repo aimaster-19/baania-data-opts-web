@@ -14,7 +14,8 @@ import {
   X,
   SlidersHorizontal,
   Loader2,
-  RefreshCw
+  RefreshCw,
+  ArrowUpDown
 } from 'lucide-react'
 import api from '../../lib/axios'
 import { getApiErrorMessage } from '../../lib/errors'
@@ -163,6 +164,7 @@ export default function ListProject() {
   const [searchQuery, setSearchQuery] = useState('') // debounced value sent to API
   const [selectedType, setSelectedType] = useState('ทั้งหมด')
   const [selectedStatus, setSelectedStatus] = useState('ทั้งหมด') // ทั้งหมด | ออนไลน์ | ออฟไลน์ | ลบ
+  const [sortBy, setSortBy] = useState<'created' | 'updated'>('created') // สร้างล่าสุด | อัปเดตล่าสุด
   const [currentPage, setCurrentPage] = useState(1)
   const [showFilters, setShowFilters] = useState(false)
 
@@ -186,7 +188,10 @@ export default function ListProject() {
     try {
       const params: Record<string, string | number> = {
         page: currentPage,
-        limit: ITEMS_PER_PAGE
+        limit: ITEMS_PER_PAGE,
+        // เรียงล่าสุดก่อนเสมอ (created ล่าสุด หรือ updated ล่าสุด)
+        sortBy,
+        order: 'desc'
       }
       if (searchQuery.trim()) params.search = searchQuery.trim()
       if (selectedType !== 'ทั้งหมด') params.propertyType = selectedType
@@ -214,7 +219,7 @@ export default function ListProject() {
     } finally {
       setIsLoading(false)
     }
-  }, [currentPage, searchQuery, selectedType, selectedStatus])
+  }, [currentPage, searchQuery, selectedType, selectedStatus, sortBy])
 
   // Re-fetch whenever query params change
   useEffect(() => {
@@ -370,6 +375,21 @@ export default function ListProject() {
                 <X className='w-3.5 h-3.5' />
               </button>
             )}
+          </div>
+          <div className='relative'>
+            <ArrowUpDown className='absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 pointer-events-none' />
+            <select
+              value={sortBy}
+              onChange={(e) => {
+                setSortBy(e.target.value as 'created' | 'updated')
+                setCurrentPage(1)
+              }}
+              title='เรียงลำดับ'
+              className="h-full pl-9 pr-8 py-2.5 rounded-xl border border-slate-200 text-sm text-slate-600 bg-white outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all cursor-pointer appearance-none bg-[url('data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20fill%3D%22none%22%20viewBox%3D%220%200%2020%2020%22%3E%3Cpath%20stroke%3D%22%236b7280%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20stroke-width%3D%221.5%22%20d%3D%22m6%208%204%204%204-4%22%2F%3E%3C%2Fsvg%3E')] bg-[length:1.25rem_1.25rem] bg-[right_0.5rem_center] bg-no-repeat"
+            >
+              <option value='created'>สร้างล่าสุด</option>
+              <option value='updated'>อัปเดตล่าสุด</option>
+            </select>
           </div>
           <button
             onClick={() => setShowFilters(!showFilters)}
