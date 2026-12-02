@@ -29,6 +29,9 @@ export interface IDeveloper {
   id: string
   department: string
   email: string
+  // ฟิลด์ดิบจากเอกสาร developer (ใช้ map เป็น title_th/title_en)
+  title?: string
+  alt?: string
 }
 
 // เอกสารผู้พัฒนาจาก API (GET /developers)

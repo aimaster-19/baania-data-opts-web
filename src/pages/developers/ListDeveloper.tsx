@@ -264,7 +264,8 @@ export default function ListDeveloper() {
 
     setIsSaving(true)
     try {
-      const title = form.display_name.trim() || form.title_th.trim()
+      // data.title = ชื่อทางการ (TH); ถ้าว่างค่อย fallback เป็นชื่อที่แสดง
+      const title = form.title_th.trim() || form.display_name.trim()
       // คง bottom/left/right/top เดิมของ location ไว้
       const prevLoc = (originalData.location || {}) as Record<string, unknown>
       // รวมกับ data เดิมเพื่อไม่ทับฟิลด์ที่ไม่ได้แก้ (image, bank_id ฯลฯ)

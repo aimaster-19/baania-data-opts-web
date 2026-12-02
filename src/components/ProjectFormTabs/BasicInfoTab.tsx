@@ -52,8 +52,9 @@ function DeveloperAutocomplete({
             id: String(doc.data?.id || ''),
             // '-' เป็นแค่ placeholder ตอนแสดงผล ไม่เก็บลงค่าที่บันทึก
             display_name: doc.data?.display_name || '',
-            title_th: doc.data?.title_th || '',
-            title_en: doc.data?.title_en || '',
+            // title_th <- data.title, title_en <- data.alt (ตามข้อมูล developer ที่เลือก)
+            title_th: doc.data?.title || doc.data?.title_th || '',
+            title_en: doc.data?.alt || doc.data?.title_en || '',
             image: doc.data?.image || {
               thumbnail: '',
               alt: '',
@@ -259,7 +260,37 @@ export const BasicInfoTab: React.FC<ProjectTabProps> = ({
   }
 
   const handleClearDeveloper = () => {
-    setFormData((prev) => ({ ...prev, developer_id: 0, developer_name: '' }))
+    // ล้างค่า developer จริง (เคลียร์ keyId เพื่อให้ช่องค้นหากลับมา เลือกใหม่ได้)
+    setFormData((prev) => ({
+      ...prev,
+      developer: {
+        image: { thumbnail: '', alt: '', title: '', url: '' },
+        capital: 0,
+        website: '',
+        address: '',
+        reg_num: '',
+        director: '',
+        keyId: '',
+        business_segment: '',
+        contact_info: '',
+        display_name: '',
+        branch: '',
+        title_th: '',
+        bank_id: '',
+        location: {
+          bottom: '',
+          lon: '',
+          right: '',
+          top: '',
+          left: '',
+          lat: ''
+        },
+        title_en: '',
+        id: '',
+        department: '',
+        email: ''
+      }
+    }))
   }
 
   return (

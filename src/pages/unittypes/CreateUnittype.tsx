@@ -13,7 +13,8 @@ import {
   Video as VideoIcon,
   X,
   Power,
-  ChevronRight
+  ChevronRight,
+  Sparkles
 } from 'lucide-react'
 import api from '../../lib/axios'
 import { getApiErrorMessage } from '../../lib/errors'
@@ -500,6 +501,65 @@ export default function CreateUnittype() {
     }))
   }
 
+  // ── สร้าง SEO อัตโนมัติจากข้อมูลในฟอร์ม ──
+  const buildMetaKeywords = () => {
+    const selectedType = propertyTypes.find(
+      (t) => String(t.id) === propertyTypeId
+    )
+    const parts = [
+      info.title_th,
+      info.title_en,
+      selectedType?.name_th,
+      refTitle,
+      developer.name_th,
+      s(unitAddress.province_th),
+      s(unitAddress.district_th),
+      s(unitAddress.subdistrict_th),
+      detail.num_bed ? `${detail.num_bed} ห้องนอน` : '',
+      detail.num_bath ? `${detail.num_bath} ห้องน้ำ` : '',
+      info.code
+    ]
+    return Array.from(
+      new Set(parts.map((x) => s(x).trim()).filter(Boolean))
+    ).join(', ')
+  }
+
+  const buildMetaDescription = () => {
+    const selectedType = propertyTypes.find(
+      (t) => String(t.id) === propertyTypeId
+    )
+    const name = info.title_th || info.title_en || 'แบบบ้าน'
+    const typeName = selectedType?.name_th ? `${selectedType.name_th} ` : ''
+    const proj = refTitle ? ` ในโครงการ${refTitle}` : ''
+    const locParts = [
+      s(unitAddress.subdistrict_th) ? `ต.${s(unitAddress.subdistrict_th)}` : '',
+      s(unitAddress.district_th) ? `อ.${s(unitAddress.district_th)}` : '',
+      s(unitAddress.province_th) ? `จ.${s(unitAddress.province_th)}` : ''
+    ].filter(Boolean)
+    const loc = locParts.length ? ` ${locParts.join(' ')}` : ''
+    const specs: string[] = []
+    if (detail.num_bed) specs.push(`${detail.num_bed} ห้องนอน`)
+    if (detail.num_bath) specs.push(`${detail.num_bath} ห้องน้ำ`)
+    if (detail.area_usable)
+      specs.push(`พื้นที่ใช้สอย ${detail.area_usable} ตร.ม.`)
+    const specStr = specs.length ? ` ${specs.join(' ')}` : ''
+    const price =
+      num(financial.price_start) > 0
+        ? ` เริ่มต้น ${num(financial.price_start).toLocaleString()} บาท`
+        : ''
+    const dev = developer.name_th ? ` โดย${developer.name_th}` : ''
+    const text = `${typeName}${name}${proj}${loc}${specStr}${price}${dev}`
+      .replace(/\s+/g, ' ')
+      .trim()
+    // จำกัดความยาวตามมาตรฐาน meta description (~160 ตัวอักษร)
+    return text.length > 160 ? `${text.slice(0, 157).trimEnd()}...` : text
+  }
+
+  const generateSeoKeywords = () =>
+    setMeta((p) => ({ ...p, meta_keywords: buildMetaKeywords() }))
+  const generateSeoDescription = () =>
+    setMeta((p) => ({ ...p, meta_description: buildMetaDescription() }))
+
   const validate = () => {
     if (!info.title_th.trim() && !info.title_en.trim()) {
       alert('กรุณาระบุชื่อแบบบ้าน (TH หรือ EN) อย่างน้อย 1 ช่อง')
@@ -952,22 +1012,67 @@ export default function CreateUnittype() {
               rows={3}
             />
 
-            <h2 className='text-lg font-bold text-slate-800 border-b pb-2 mt-2'>
-              SEO
-            </h2>
+            <div className='flex items-center justify-between border-b pb-2 mt-2'>
+              <h2 className='text-lg font-bold text-slate-800'>SEO</h2>
+              <button
+                type='button'
+                onClick={() => {
+                  generateSeoKeywords()
+                  generateSeoDescription()
+                }}
+                className='inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-violet-600 text-white text-xs font-medium hover:bg-violet-700 transition-colors'
+              >
+                <Sparkles className='w-3.5 h-3.5' />
+                สร้างทั้งคู่อัตโนมัติ
+              </button>
+            </div>
             <div className='grid grid-cols-1 gap-5'>
-              <Field
-                label='Meta Keywords'
-                value={meta.meta_keywords}
-                onChange={(v) => setMeta((p) => ({ ...p, meta_keywords: v }))}
-              />
-              <TextArea
-                label='Meta Description'
-                value={meta.meta_description}
-                onChange={(v) =>
-                  setMeta((p) => ({ ...p, meta_description: v }))
-                }
-              />
+              <div>
+                <div className='flex items-center justify-between mb-1.5'>
+                  <label className='block text-sm font-semibold text-slate-700'>
+                    Meta Keywords
+                  </label>
+                  <button
+                    type='button'
+                    onClick={generateSeoKeywords}
+                    className='inline-flex items-center gap-1 text-xs font-medium text-violet-600 hover:text-violet-700'
+                  >
+                    <Sparkles className='w-3.5 h-3.5' />
+                    สร้างอัตโนมัติ
+                  </button>
+                </div>
+                <input
+                  type='text'
+                  value={meta.meta_keywords}
+                  onChange={(e) =>
+                    setMeta((p) => ({ ...p, meta_keywords: e.target.value }))
+                  }
+                  className={inputClass}
+                />
+              </div>
+              <div>
+                <div className='flex items-center justify-between mb-1.5'>
+                  <label className='block text-sm font-semibold text-slate-700'>
+                    Meta Description
+                  </label>
+                  <button
+                    type='button'
+                    onClick={generateSeoDescription}
+                    className='inline-flex items-center gap-1 text-xs font-medium text-violet-600 hover:text-violet-700'
+                  >
+                    <Sparkles className='w-3.5 h-3.5' />
+                    สร้างอัตโนมัติ
+                  </button>
+                </div>
+                <textarea
+                  value={meta.meta_description}
+                  onChange={(e) =>
+                    setMeta((p) => ({ ...p, meta_description: e.target.value }))
+                  }
+                  rows={2}
+                  className={inputClass + ' resize-y'}
+                />
+              </div>
             </div>
           </div>
         )}
