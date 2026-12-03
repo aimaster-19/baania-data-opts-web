@@ -26,3 +26,6 @@ dist-ssr
 # env
 .env
 .env.*
+# ยกเว้น: ค่า VITE_ สำหรับ production เป็น public config (ฝังใน JS bundle อยู่แล้ว)
+# ให้ commit เข้า repo เพื่อให้ Cloudflare build อ่านเองตอน `vite build`
+!.env.production
