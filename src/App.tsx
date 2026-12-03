@@ -1,9 +1,13 @@
-import Login from './components/Login'
+import { BrowserRouter } from 'react-router-dom'
+import { AuthProvider } from './contexts/AuthContext'
+import AppRoutes from './routes'
 
-function App() {
+export default function App() {
   return (
-    <Login />
+    <BrowserRouter>
+      <AuthProvider>
+        <AppRoutes />
+      </AuthProvider>
+    </BrowserRouter>
   )
 }
-
-export default App
