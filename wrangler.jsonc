@@ -1,0 +1,11 @@
+{
+  // Cloudflare Workers (Static Assets) — เสิร์ฟ Vite SPA จากโฟลเดอร์ dist
+  // build: `npm run build` -> dist, deploy: `npx wrangler deploy`
+  "name": "baania-data-opts-web",
+  "compatibility_date": "2025-06-01",
+  "assets": {
+    "directory": "./dist",
+    // React Router: ส่ง index.html (200) สำหรับ path ที่ไม่ตรงไฟล์จริง
+    "not_found_handling": "single-page-application"
+  }
+}
